@@ -2,7 +2,9 @@ package com.cituccs.sims.controller;
 
 import com.cituccs.sims.dto.LocationDto;
 import com.cituccs.sims.dto.LocationRequest;
+import com.cituccs.sims.service.AuthService;
 import com.cituccs.sims.service.LocationService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,9 +15,11 @@ import java.util.List;
 public class LocationController {
 
     private final LocationService locationService;
+    private final AuthService authService;
 
-    public LocationController(LocationService locationService) {
+    public LocationController(LocationService locationService, AuthService authService) {
         this.locationService = locationService;
+        this.authService = authService;
     }
 
     @GetMapping
@@ -39,7 +43,8 @@ public class LocationController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public LocationDto create(@RequestBody LocationRequest request) {
+    public LocationDto create(@RequestBody LocationRequest request, HttpSession session) {
+        authService.getCurrentUserId(session); // must be logged in to add a place
         return locationService.createLocation(request);
     }
 }
