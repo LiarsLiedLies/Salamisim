@@ -62,14 +62,19 @@ public class MemoryService {
     @Transactional
     public void savePin(Long memoryId, Long userId) {
         AppUser user = userService.findUser(userId);
-        // savedPins is a Set so saving twice does nothing
-        user.getSavedPins().add(findMemory(memoryId));
+        Memory memory = findMemory(memoryId);
+        // both are Sets so saving twice does nothing.
+        // update both sides so the objects in memory match the database
+        user.getSavedPins().add(memory);
+        memory.getSavedBy().add(user);
     }
 
     @Transactional
     public void unsavePin(Long memoryId, Long userId) {
         AppUser user = userService.findUser(userId);
-        user.getSavedPins().remove(findMemory(memoryId));
+        Memory memory = findMemory(memoryId);
+        user.getSavedPins().remove(memory);
+        memory.getSavedBy().remove(user);
     }
 
     public List<MemoryDto> getByLocation(Long locationId) {
