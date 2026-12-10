@@ -31,6 +31,12 @@ public class FileStorageService {
 
     public FileStorageService(@Value("${app.upload-dir}") String uploadDir) {
         this.uploadDir = Paths.get(uploadDir).toAbsolutePath().normalize();
+        // create the folder at startup, the resource handler needs it to exist
+        try {
+            Files.createDirectories(this.uploadDir);
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not create upload folder " + this.uploadDir, e);
+        }
     }
 
     public Path getUploadDir() {
@@ -50,7 +56,6 @@ public class FileStorageService {
         // random name so two people uploading "photo.jpg" don't overwrite each other
         String fileName = UUID.randomUUID() + extension;
         try (InputStream in = file.getInputStream()) {
-            Files.createDirectories(uploadDir);
             Files.copy(in, uploadDir.resolve(fileName));
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not save the photo");
