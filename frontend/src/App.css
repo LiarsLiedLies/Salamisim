@@ -168,3 +168,62 @@ button:hover {
   margin-bottom: 8px;
   border-radius: 4px;
 }
+
+/* dashboard and profile */
+.navbar nav {
+  display: flex;
+  gap: 6px;
+}
+
+.navbar nav button.active {
+  background: #5c3b22;
+  color: #fff;
+}
+
+.page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.card {
+  padding: 16px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+.profile-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-form input {
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.memory-list li.with-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.small-button {
+  padding: 2px 8px;
+  font-size: 12px;
+}
