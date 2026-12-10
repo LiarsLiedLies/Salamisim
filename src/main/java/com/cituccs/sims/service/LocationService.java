@@ -45,6 +45,10 @@ public class LocationService {
     }
 
     public LocationDto createLocation(LocationRequest request) {
+        return LocationDto.from(saveLocation(request));
+    }
+
+    public Location saveLocation(LocationRequest request) {
         if (request.placeName() == null || request.placeName().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Place name is required");
         }
@@ -56,7 +60,7 @@ public class LocationService {
         location.setProvince(request.province());
         location.setLatitude(request.latitude());
         location.setLongitude(request.longitude());
-        return LocationDto.from(locationRepository.save(location));
+        return locationRepository.save(location);
     }
 
     public Location findLocation(Long id) {

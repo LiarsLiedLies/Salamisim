@@ -1,7 +1,10 @@
 package com.cituccs.sims.service;
 
 import com.cituccs.sims.dto.MemoryDto;
+import com.cituccs.sims.dto.LocationRequest;
 import com.cituccs.sims.dto.MemoryRequest;
+import com.cituccs.sims.dto.PinRequest;
+import com.cituccs.sims.entity.Location;
 import com.cituccs.sims.entity.Memory;
 import com.cituccs.sims.repository.MemoryRepository;
 import org.springframework.http.HttpStatus;
@@ -55,6 +58,9 @@ public class MemoryService {
     @Transactional
     public MemoryDto createMemory(MemoryRequest request, Long userId) {
         validate(request);
+        if (request.locationId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Location is required");
+        }
         Memory memory = new Memory();
         memory.setTitle(request.title().trim());
         memory.setStory(request.story());
@@ -63,6 +69,16 @@ public class MemoryService {
         memory.setAuthor(userService.findUser(userId));
         memory.setLocation(locationService.findLocation(request.locationId()));
         return MemoryDto.from(memoryRepository.save(memory));
+    }
+
+    // new place + memory in one transaction, if the memory is invalid the place is not saved either
+    @Transactional
+    public MemoryDto pinMemory(PinRequest pin, Long userId) {
+        MemoryRequest memoryRequest = new MemoryRequest(pin.title(), pin.story(), pin.yearOfMemory(), null);
+        validate(memoryRequest);
+        Location location = locationService.saveLocation(
+                new LocationRequest(pin.placeName(), pin.province(), pin.latitude(), pin.longitude()));
+        return createMemory(new MemoryRequest(pin.title(), pin.story(), pin.yearOfMemory(), location.getId()), userId);
     }
 
     @Transactional
