@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap, useMapEve
 import { api } from '../api'
 import PinForm from '../components/PinForm'
 import MemoryDetail from '../components/MemoryDetail'
+import MemoryList from '../components/MemoryList'
 
 // center of the philippines and a box around it so the map cant scroll away
 const PH_CENTER = [12.88, 121.77]
@@ -19,7 +20,7 @@ function ClickHandler({ onClick }) {
   return null
 }
 
-// moves the map when the user's gps position is found
+// moves the map when the gps position is found or a memory is opened from another page
 function FlyTo({ position }) {
   const map = useMap()
   useEffect(() => {
@@ -39,12 +40,15 @@ function groupByLocation(memories) {
   return Object.values(groups)
 }
 
-function MapPage({ user }) {
+function MapPage({ user, focusMemory, savedIds, onToggleSave, onMemoryDeleted }) {
   const [memories, setMemories] = useState([])
   const [newSpot, setNewSpot] = useState(null)
   const [addToLocation, setAddToLocation] = useState(null)
-  const [selected, setSelected] = useState(null)
+  const [selected, setSelected] = useState(focusMemory)
   const [myPosition, setMyPosition] = useState(null)
+  const [flyTarget, setFlyTarget] = useState(
+    focusMemory ? [focusMemory.location.latitude, focusMemory.location.longitude] : null,
+  )
   const [nearby, setNearby] = useState([])
   const [message, setMessage] = useState('')
 
@@ -79,6 +83,7 @@ function MapPage({ user }) {
     setMemories(memories.filter((m) => m.id !== id))
     setNearby(nearby.filter((m) => m.id !== id))
     setSelected(null)
+    onMemoryDeleted(id)
   }
 
   function findMe() {
@@ -92,6 +97,7 @@ function MapPage({ user }) {
         const lat = pos.coords.latitude
         const lng = pos.coords.longitude
         setMyPosition([lat, lng])
+        setFlyTarget([lat, lng])
         try {
           const list = await api(`/api/memories/nearby?lat=${lat}&lng=${lng}&radiusKm=${NEARBY_KM}`)
           setNearby(list)
@@ -110,6 +116,7 @@ function MapPage({ user }) {
     panel = <PinForm location={addToLocation} spot={newSpot} onSaved={handleSaved} onCancel={closeForm} />
   } else if (selected) {
     panel = <MemoryDetail memory={selected} currentUser={user}
+                          isSaved={savedIds.has(selected.id)} onToggleSave={onToggleSave}
                           onClose={() => setSelected(null)} onDeleted={handleDeleted} />
   } else {
     panel = (
@@ -121,14 +128,7 @@ function MapPage({ user }) {
         {nearby.length > 0 && (
           <>
             <h3>Memories near you</h3>
-            <ul className="memory-list">
-              {nearby.map((m) => (
-                <li key={m.id} onClick={() => setSelected(m)}>
-                  <strong>{m.title}</strong>
-                  <span className="muted"> · {m.location.placeName}</span>
-                </li>
-              ))}
-            </ul>
+            <MemoryList memories={nearby} onSelect={setSelected} emptyText="" />
           </>
         )}
       </div>
@@ -143,7 +143,7 @@ function MapPage({ user }) {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <ClickHandler onClick={handleMapClick} />
-        <FlyTo position={myPosition} />
+        <FlyTo position={flyTarget} />
 
         {groupByLocation(memories).map((group) => (
           <Marker key={group.location.id} position={[group.location.latitude, group.location.longitude]}>
