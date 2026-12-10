@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api } from '../api'
+import { api, uploadPhoto } from '../api'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -10,6 +10,7 @@ function PinForm({ location, spot, onSaved, onCancel }) {
   const [title, setTitle] = useState('')
   const [story, setStory] = useState('')
   const [year, setYear] = useState('')
+  const [photo, setPhoto] = useState(null)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -46,6 +47,15 @@ function PinForm({ location, spot, onSaved, onCancel }) {
           }),
         })
       }
+
+      // the memory is saved first because the photo needs its id
+      if (photo) {
+        try {
+          saved = await uploadPhoto(saved.id, photo)
+        } catch (err) {
+          alert('Your memory was saved but the photo was not: ' + err.message)
+        }
+      }
       onSaved(saved)
     } catch (err) {
       setError(err.message)
@@ -78,6 +88,10 @@ function PinForm({ location, spot, onSaved, onCancel }) {
 
       <label>Your story</label>
       <textarea rows="8" value={story} onChange={(e) => setStory(e.target.value)} required />
+
+      <label>Old photo (optional, JPG/PNG/WEBP, max 5 MB)</label>
+      <input type="file" accept="image/jpeg,image/png,image/webp"
+             onChange={(e) => setPhoto(e.target.files[0] || null)} />
 
       {error && <p className="error">{error}</p>}
 

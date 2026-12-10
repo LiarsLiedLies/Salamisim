@@ -79,6 +79,13 @@ function MapPage({ user, focusMemory, savedIds, onToggleSave, onMemoryDeleted })
     setSelected(memory)
   }
 
+  // after adding or deleting a photo the backend sends back the updated memory
+  function handleMemoryChange(updated) {
+    setMemories(memories.map((m) => (m.id === updated.id ? updated : m)))
+    setNearby(nearby.map((m) => (m.id === updated.id ? updated : m)))
+    setSelected(updated)
+  }
+
   function handleDeleted(id) {
     setMemories(memories.filter((m) => m.id !== id))
     setNearby(nearby.filter((m) => m.id !== id))
@@ -117,7 +124,8 @@ function MapPage({ user, focusMemory, savedIds, onToggleSave, onMemoryDeleted })
   } else if (selected) {
     panel = <MemoryDetail memory={selected} currentUser={user}
                           isSaved={savedIds.has(selected.id)} onToggleSave={onToggleSave}
-                          onClose={() => setSelected(null)} onDeleted={handleDeleted} />
+                          onClose={() => setSelected(null)} onDeleted={handleDeleted}
+                          onMemoryChange={handleMemoryChange} />
   } else {
     panel = (
       <div>

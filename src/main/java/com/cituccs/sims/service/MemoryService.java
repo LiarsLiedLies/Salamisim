@@ -24,12 +24,14 @@ public class MemoryService {
     private final MemoryRepository memoryRepository;
     private final AppUserService userService;
     private final LocationService locationService;
+    private final FileStorageService fileStorageService;
 
     public MemoryService(MemoryRepository memoryRepository, AppUserService userService,
-                         LocationService locationService) {
+                         LocationService locationService, FileStorageService fileStorageService) {
         this.memoryRepository = memoryRepository;
         this.userService = userService;
         this.locationService = locationService;
+        this.fileStorageService = fileStorageService;
     }
 
     public List<MemoryDto> getAllMemories() {
@@ -124,6 +126,8 @@ public class MemoryService {
         checkOwner(memory, userId);
         // remove it from everyone's saved pins first so the join table doesn't block the delete
         memory.getSavedBy().forEach(user -> user.getSavedPins().remove(memory));
+        // photo rows are removed by the cascade, but the image files have to be deleted by us
+        memory.getPhotos().forEach(photo -> fileStorageService.deleteImage(photo.getFileUrl()));
         memoryRepository.delete(memory);
     }
 
