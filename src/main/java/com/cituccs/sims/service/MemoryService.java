@@ -4,6 +4,7 @@ import com.cituccs.sims.dto.MemoryDto;
 import com.cituccs.sims.dto.LocationRequest;
 import com.cituccs.sims.dto.MemoryRequest;
 import com.cituccs.sims.dto.PinRequest;
+import com.cituccs.sims.entity.AppUser;
 import com.cituccs.sims.entity.Location;
 import com.cituccs.sims.entity.Memory;
 import com.cituccs.sims.repository.MemoryRepository;
@@ -42,6 +43,28 @@ public class MemoryService {
     public List<MemoryDto> getByAuthor(Long authorId) {
         return memoryRepository.findByAuthorIdOrderByCreatedAtDesc(authorId).stream()
                 .map(MemoryDto::from).toList();
+    }
+
+    public List<MemoryDto> getRecent() {
+        return memoryRepository.findTop10ByOrderByCreatedAtDesc().stream().map(MemoryDto::from).toList();
+    }
+
+    public List<MemoryDto> getSavedByUser(Long userId) {
+        return userService.findUser(userId).getSavedPins().stream()
+                .map(MemoryDto::from).toList();
+    }
+
+    @Transactional
+    public void savePin(Long memoryId, Long userId) {
+        AppUser user = userService.findUser(userId);
+        // savedPins is a Set so saving twice does nothing
+        user.getSavedPins().add(findMemory(memoryId));
+    }
+
+    @Transactional
+    public void unsavePin(Long memoryId, Long userId) {
+        AppUser user = userService.findUser(userId);
+        user.getSavedPins().remove(findMemory(memoryId));
     }
 
     public List<MemoryDto> getByLocation(Long locationId) {
