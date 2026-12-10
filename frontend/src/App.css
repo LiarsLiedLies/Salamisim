@@ -227,3 +227,22 @@ button:hover {
   padding: 2px 8px;
   font-size: 12px;
 }
+
+/* photos */
+.photo-box {
+  position: relative;
+}
+
+.photo-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.add-photo {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #8b5e3c;
+  cursor: pointer;
+  text-decoration: underline;
+}
