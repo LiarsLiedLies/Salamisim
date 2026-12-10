@@ -58,6 +58,9 @@ public class MemoryService {
     @Transactional
     public MemoryDto createMemory(MemoryRequest request, Long userId) {
         validate(request);
+        if (request.locationId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Location is required");
+        }
         Memory memory = new Memory();
         memory.setTitle(request.title().trim());
         memory.setStory(request.story());
