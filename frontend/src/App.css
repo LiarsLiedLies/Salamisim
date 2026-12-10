@@ -76,3 +76,95 @@ button:hover {
 .content {
   padding: 20px;
 }
+
+/* story map */
+.map-page {
+  display: flex;
+  height: calc(100vh - 52px);
+}
+
+.map {
+  flex: 1;
+  height: 100%;
+}
+
+.side-panel {
+  width: 360px;
+  padding: 16px;
+  overflow-y: auto;
+  background: #fff;
+  border-left: 1px solid #ddd;
+}
+
+.muted {
+  color: #7a6a5a;
+  font-size: 14px;
+}
+
+.link-button {
+  border: none;
+  padding: 0;
+  background: none;
+  color: #8b5e3c;
+  text-decoration: underline;
+}
+
+.link-button:hover {
+  background: none;
+  color: #5c3b22;
+}
+
+.memory-list {
+  list-style: none;
+  padding: 0;
+}
+
+.memory-list li {
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+
+.memory-list li:hover {
+  background: #f7f1e3;
+}
+
+.popup-list {
+  padding-left: 18px;
+}
+
+.pin-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.pin-form label {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.pin-form input,
+.pin-form textarea {
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.story {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.memory-photo {
+  width: 100%;
+  margin-bottom: 8px;
+  border-radius: 4px;
+}

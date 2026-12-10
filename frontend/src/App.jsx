@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import LoginPage from './pages/LoginPage'
+import MapPage from './pages/MapPage'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -30,9 +31,7 @@ function App() {
         <span>Hi, {user.username}</span>
         <button onClick={handleLogout}>Logout</button>
       </header>
-      <main className="content">
-        <p>You are logged in. The map will go here.</p>
-      </main>
+      <MapPage user={user} />
     </div>
   )
 }
