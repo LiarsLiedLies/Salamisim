@@ -53,22 +53,23 @@ public class MemoryService {
     }
 
     @Transactional
-    public MemoryDto createMemory(MemoryRequest request) {
+    public MemoryDto createMemory(MemoryRequest request, Long userId) {
         validate(request);
         Memory memory = new Memory();
         memory.setTitle(request.title().trim());
         memory.setStory(request.story());
         memory.setYearOfMemory(request.yearOfMemory());
         memory.setCreatedAt(LocalDateTime.now());
-        memory.setAuthor(userService.findUser(request.authorId()));
+        memory.setAuthor(userService.findUser(userId));
         memory.setLocation(locationService.findLocation(request.locationId()));
         return MemoryDto.from(memoryRepository.save(memory));
     }
 
     @Transactional
-    public MemoryDto updateMemory(Long id, MemoryRequest request) {
+    public MemoryDto updateMemory(Long id, MemoryRequest request, Long userId) {
         validate(request);
         Memory memory = findMemory(id);
+        checkOwner(memory, userId);
         memory.setTitle(request.title().trim());
         memory.setStory(request.story());
         memory.setYearOfMemory(request.yearOfMemory());
@@ -79,8 +80,9 @@ public class MemoryService {
     }
 
     @Transactional
-    public void deleteMemory(Long id) {
+    public void deleteMemory(Long id, Long userId) {
         Memory memory = findMemory(id);
+        checkOwner(memory, userId);
         // remove it from everyone's saved pins first so the join table doesn't block the delete
         memory.getSavedBy().forEach(user -> user.getSavedPins().remove(memory));
         memoryRepository.delete(memory);
@@ -89,6 +91,13 @@ public class MemoryService {
     public Memory findMemory(Long id) {
         return memoryRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Memory not found"));
+    }
+
+    // only the author can edit or delete their memory
+    private void checkOwner(Memory memory, Long userId) {
+        if (!memory.getAuthor().getId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only change your own memories");
+        }
     }
 
     private void validate(MemoryRequest request) {

@@ -2,7 +2,9 @@ package com.cituccs.sims.controller;
 
 import com.cituccs.sims.dto.MemoryDto;
 import com.cituccs.sims.dto.MemoryRequest;
+import com.cituccs.sims.service.AuthService;
 import com.cituccs.sims.service.MemoryService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,9 +15,11 @@ import java.util.List;
 public class MemoryController {
 
     private final MemoryService memoryService;
+    private final AuthService authService;
 
-    public MemoryController(MemoryService memoryService) {
+    public MemoryController(MemoryService memoryService, AuthService authService) {
         this.memoryService = memoryService;
+        this.authService = authService;
     }
 
     @GetMapping
@@ -43,18 +47,18 @@ public class MemoryController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public MemoryDto create(@RequestBody MemoryRequest request) {
-        return memoryService.createMemory(request);
+    public MemoryDto create(@RequestBody MemoryRequest request, HttpSession session) {
+        return memoryService.createMemory(request, authService.getCurrentUserId(session));
     }
 
     @PutMapping("/{id}")
-    public MemoryDto update(@PathVariable Long id, @RequestBody MemoryRequest request) {
-        return memoryService.updateMemory(id, request);
+    public MemoryDto update(@PathVariable Long id, @RequestBody MemoryRequest request, HttpSession session) {
+        return memoryService.updateMemory(id, request, authService.getCurrentUserId(session));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        memoryService.deleteMemory(id);
+    public void delete(@PathVariable Long id, HttpSession session) {
+        memoryService.deleteMemory(id, authService.getCurrentUserId(session));
     }
 }
