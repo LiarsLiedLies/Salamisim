@@ -3,7 +3,8 @@ package com.cituccs.sims.controller;
 import com.cituccs.sims.dto.UserDto;
 import com.cituccs.sims.dto.UserRequest;
 import com.cituccs.sims.service.AppUserService;
-import org.springframework.http.HttpStatus;
+import com.cituccs.sims.service.AuthService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,9 +14,11 @@ import java.util.List;
 public class AppUserController {
 
     private final AppUserService userService;
+    private final AuthService authService;
 
-    public AppUserController(AppUserService userService) {
+    public AppUserController(AppUserService userService, AuthService authService) {
         this.userService = userService;
+        this.authService = authService;
     }
 
     @GetMapping
@@ -28,15 +31,9 @@ public class AppUserController {
         return userService.getUser(id);
     }
 
-    // only for testing for now, real accounts will come from google login
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public UserDto create(@RequestBody UserRequest request) {
-        return userService.createUser(request);
-    }
-
-    @PutMapping("/{id}/username")
-    public UserDto updateUsername(@PathVariable Long id, @RequestBody UserRequest request) {
-        return userService.updateUsername(id, request.username());
+    // users can only rename themselves
+    @PutMapping("/me/username")
+    public UserDto updateUsername(@RequestBody UserRequest request, HttpSession session) {
+        return userService.updateUsername(authService.getCurrentUserId(session), request.username());
     }
 }
