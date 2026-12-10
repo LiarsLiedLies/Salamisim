@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { api } from '../api'
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 // form for a new memory, either at an existing place (location) or at a new clicked spot (spot)
 function PinForm({ location, spot, onSaved, onCancel }) {
   const [placeName, setPlaceName] = useState('')
@@ -14,9 +16,19 @@ function PinForm({ location, spot, onSaved, onCancel }) {
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
-    setSaving(true)
 
+    // same checks as the backend so the user sees the problem before sending
     const yearOfMemory = year === '' ? null : Number(year)
+    if (title.trim() === '' || story.trim() === '') {
+      setError('Title and story cannot be empty')
+      return
+    }
+    if (yearOfMemory !== null && (yearOfMemory < 1800 || yearOfMemory > CURRENT_YEAR)) {
+      setError('Year must be between 1800 and ' + CURRENT_YEAR)
+      return
+    }
+
+    setSaving(true)
 
     try {
       let saved
@@ -62,7 +74,7 @@ function PinForm({ location, spot, onSaved, onCancel }) {
       <input value={title} onChange={(e) => setTitle(e.target.value)} required />
 
       <label>Year (optional)</label>
-      <input type="number" value={year} onChange={(e) => setYear(e.target.value)} placeholder="e.g. 1998" />
+      <input type="number" min="1800" max={CURRENT_YEAR} value={year} onChange={(e) => setYear(e.target.value)} placeholder="e.g. 1998" />
 
       <label>Your story</label>
       <textarea rows="8" value={story} onChange={(e) => setStory(e.target.value)} required />

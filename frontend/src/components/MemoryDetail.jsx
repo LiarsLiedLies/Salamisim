@@ -1,6 +1,6 @@
 import { api } from '../api'
 
-function MemoryDetail({ memory, currentUser, onClose, onDeleted }) {
+function MemoryDetail({ memory, currentUser, isSaved, onToggleSave, onClose, onDeleted }) {
   const isMine = memory.authorId === currentUser.id
 
   async function handleDelete() {
@@ -30,7 +30,10 @@ function MemoryDetail({ memory, currentUser, onClose, onDeleted }) {
 
       <p className="story">{memory.story}</p>
 
-      {isMine && <button onClick={handleDelete}>Delete</button>}
+      <div className="form-buttons">
+        <button onClick={() => onToggleSave(memory)}>{isSaved ? 'Unsave' : 'Save pin'}</button>
+        {isMine && <button onClick={handleDelete}>Delete</button>}
+      </div>
     </div>
   )
 }

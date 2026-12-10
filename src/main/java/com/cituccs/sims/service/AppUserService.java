@@ -1,5 +1,6 @@
 package com.cituccs.sims.service;
 
+import com.cituccs.sims.dto.PublicUserDto;
 import com.cituccs.sims.dto.UserDto;
 import com.cituccs.sims.entity.AppUser;
 import com.cituccs.sims.repository.AppUserRepository;
@@ -7,8 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 @Service
 public class AppUserService {
@@ -19,12 +18,13 @@ public class AppUserService {
         this.userRepository = userRepository;
     }
 
-    public List<UserDto> getAllUsers() {
-        return userRepository.findAll().stream().map(UserDto::from).toList();
-    }
-
+    // includes the email, only for the logged in user themselves
     public UserDto getUser(Long id) {
         return UserDto.from(findUser(id));
+    }
+
+    public PublicUserDto getPublicUser(Long id) {
+        return PublicUserDto.from(findUser(id));
     }
 
     @Transactional

@@ -9,6 +9,8 @@ public interface MemoryRepository extends JpaRepository<Memory, Long> {
 
     List<Memory> findByAuthorIdOrderByCreatedAtDesc(Long authorId);
 
+    List<Memory> findTop10ByOrderByCreatedAtDesc();
+
     List<Memory> findByLocationIdOrderByCreatedAtDesc(Long locationId);
 
     List<Memory> findByLocationLatitudeBetweenAndLocationLongitudeBetween(double minLat, double maxLat,

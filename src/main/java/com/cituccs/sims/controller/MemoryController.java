@@ -35,6 +35,33 @@ public class MemoryController {
         return memoryService.getAllMemories();
     }
 
+    @GetMapping("/recent")
+    public List<MemoryDto> getRecent() {
+        return memoryService.getRecent();
+    }
+
+    @GetMapping("/mine")
+    public List<MemoryDto> getMine(HttpSession session) {
+        return memoryService.getByAuthor(authService.getCurrentUserId(session));
+    }
+
+    @GetMapping("/saved")
+    public List<MemoryDto> getSaved(HttpSession session) {
+        return memoryService.getSavedByUser(authService.getCurrentUserId(session));
+    }
+
+    @PostMapping("/{id}/save")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void save(@PathVariable Long id, HttpSession session) {
+        memoryService.savePin(id, authService.getCurrentUserId(session));
+    }
+
+    @DeleteMapping("/{id}/save")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unsave(@PathVariable Long id, HttpSession session) {
+        memoryService.unsavePin(id, authService.getCurrentUserId(session));
+    }
+
     @GetMapping("/{id}")
     public MemoryDto getOne(@PathVariable Long id) {
         return memoryService.getMemory(id);
