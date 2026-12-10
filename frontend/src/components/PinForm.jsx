@@ -67,6 +67,7 @@ function PinForm({ location, spot, onSaved, onCancel }) {
   return (
     <form className="pin-form" onSubmit={handleSubmit}>
       <h2>Pin a memory</h2>
+      <p className="muted">Share a personal story. Ads and promotional posts are not allowed.</p>
 
       {location ? (
         <p className="muted">At {location.placeName}{location.province && ', ' + location.province}</p>
