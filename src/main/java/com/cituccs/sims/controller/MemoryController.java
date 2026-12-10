@@ -2,6 +2,7 @@ package com.cituccs.sims.controller;
 
 import com.cituccs.sims.dto.MemoryDto;
 import com.cituccs.sims.dto.MemoryRequest;
+import com.cituccs.sims.dto.PinRequest;
 import com.cituccs.sims.service.AuthService;
 import com.cituccs.sims.service.MemoryService;
 import jakarta.servlet.http.HttpSession;
@@ -49,6 +50,12 @@ public class MemoryController {
     @ResponseStatus(HttpStatus.CREATED)
     public MemoryDto create(@RequestBody MemoryRequest request, HttpSession session) {
         return memoryService.createMemory(request, authService.getCurrentUserId(session));
+    }
+
+    @PostMapping("/pin")
+    @ResponseStatus(HttpStatus.CREATED)
+    public MemoryDto pin(@RequestBody PinRequest request, HttpSession session) {
+        return memoryService.pinMemory(request, authService.getCurrentUserId(session));
     }
 
     @PutMapping("/{id}")
