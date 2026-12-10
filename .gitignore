@@ -35,3 +35,6 @@ build/
 ### personal files ###
 src/main/java/com/cituccs/sims/entity/entity.zip
 src/main/java/com/cituccs/sims/entity/ScreenshotFull.png
+
+### uploaded photos ###
+uploads/
