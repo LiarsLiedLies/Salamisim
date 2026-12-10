@@ -1,0 +1,106 @@
+package com.cituccs.sims.service;
+
+import com.cituccs.sims.dto.MemoryDto;
+import com.cituccs.sims.dto.MemoryRequest;
+import com.cituccs.sims.entity.Memory;
+import com.cituccs.sims.repository.MemoryRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
+import java.time.Year;
+import java.util.List;
+
+@Service
+@Transactional(readOnly = true)
+public class MemoryService {
+
+    private final MemoryRepository memoryRepository;
+    private final AppUserService userService;
+    private final LocationService locationService;
+
+    public MemoryService(MemoryRepository memoryRepository, AppUserService userService,
+                         LocationService locationService) {
+        this.memoryRepository = memoryRepository;
+        this.userService = userService;
+        this.locationService = locationService;
+    }
+
+    public List<MemoryDto> getAllMemories() {
+        return memoryRepository.findAll().stream().map(MemoryDto::from).toList();
+    }
+
+    public MemoryDto getMemory(Long id) {
+        return MemoryDto.from(findMemory(id));
+    }
+
+    public List<MemoryDto> getByAuthor(Long authorId) {
+        return memoryRepository.findByAuthorIdOrderByCreatedAtDesc(authorId).stream()
+                .map(MemoryDto::from).toList();
+    }
+
+    public List<MemoryDto> getByLocation(Long locationId) {
+        return memoryRepository.findByLocationIdOrderByCreatedAtDesc(locationId).stream()
+                .map(MemoryDto::from).toList();
+    }
+
+    public List<MemoryDto> getNearby(double lat, double lng, double radiusKm) {
+        double[] box = LocationService.boundingBox(lat, lng, radiusKm);
+        return memoryRepository.findByLocationLatitudeBetweenAndLocationLongitudeBetween(box[0], box[1], box[2], box[3])
+                .stream().map(MemoryDto::from).toList();
+    }
+
+    @Transactional
+    public MemoryDto createMemory(MemoryRequest request) {
+        validate(request);
+        Memory memory = new Memory();
+        memory.setTitle(request.title().trim());
+        memory.setStory(request.story());
+        memory.setYearOfMemory(request.yearOfMemory());
+        memory.setCreatedAt(LocalDateTime.now());
+        memory.setAuthor(userService.findUser(request.authorId()));
+        memory.setLocation(locationService.findLocation(request.locationId()));
+        return MemoryDto.from(memoryRepository.save(memory));
+    }
+
+    @Transactional
+    public MemoryDto updateMemory(Long id, MemoryRequest request) {
+        validate(request);
+        Memory memory = findMemory(id);
+        memory.setTitle(request.title().trim());
+        memory.setStory(request.story());
+        memory.setYearOfMemory(request.yearOfMemory());
+        if (request.locationId() != null) {
+            memory.setLocation(locationService.findLocation(request.locationId()));
+        }
+        return MemoryDto.from(memoryRepository.save(memory));
+    }
+
+    @Transactional
+    public void deleteMemory(Long id) {
+        Memory memory = findMemory(id);
+        // remove it from everyone's saved pins first so the join table doesn't block the delete
+        memory.getSavedBy().forEach(user -> user.getSavedPins().remove(memory));
+        memoryRepository.delete(memory);
+    }
+
+    public Memory findMemory(Long id) {
+        return memoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Memory not found"));
+    }
+
+    private void validate(MemoryRequest request) {
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Title is required");
+        }
+        if (request.story() == null || request.story().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Story is required");
+        }
+        if (request.yearOfMemory() != null
+                && (request.yearOfMemory() < 1800 || request.yearOfMemory() > Year.now().getValue())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Year of memory is not valid");
+        }
+    }
+}
