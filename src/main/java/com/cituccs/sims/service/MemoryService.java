@@ -25,13 +25,16 @@ public class MemoryService {
     private final AppUserService userService;
     private final LocationService locationService;
     private final FileStorageService fileStorageService;
+    private final PromoFilterService promoFilter;
 
     public MemoryService(MemoryRepository memoryRepository, AppUserService userService,
-                         LocationService locationService, FileStorageService fileStorageService) {
+                         LocationService locationService, FileStorageService fileStorageService,
+                         PromoFilterService promoFilter) {
         this.memoryRepository = memoryRepository;
         this.userService = userService;
         this.locationService = locationService;
         this.fileStorageService = fileStorageService;
+        this.promoFilter = promoFilter;
     }
 
     public List<MemoryDto> getAllMemories() {
@@ -101,6 +104,8 @@ public class MemoryService {
     public MemoryDto pinMemory(PinRequest pin, Long userId) {
         MemoryRequest memoryRequest = new MemoryRequest(pin.title(), pin.story(), pin.yearOfMemory(), null);
         validate(memoryRequest);
+        // the place name is checked too so ads can't hide there
+        promoFilter.check(pin.placeName(), pin.title(), pin.story());
         Location location = locationService.saveLocation(
                 new LocationRequest(pin.placeName(), pin.province(), pin.latitude(), pin.longitude()));
         return createMemory(new MemoryRequest(pin.title(), pin.story(), pin.yearOfMemory(), location.getId()), userId);
@@ -154,5 +159,6 @@ public class MemoryService {
                 && (request.yearOfMemory() < 1800 || request.yearOfMemory() > Year.now().getValue())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Year of memory is not valid");
         }
+        promoFilter.check(request.title(), request.story());
     }
 }
